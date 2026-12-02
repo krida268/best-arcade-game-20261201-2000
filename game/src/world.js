@@ -41,6 +41,10 @@ export function createWorld(seed, audio) {
     deathReason: '',
     kills: 0,
     grazes: 0,
+    bestMultiplier: 1,
+    hitStopT: 0,
+    killChain: 0,
+    killChainT: 0,
   };
   return world;
 }
@@ -61,6 +65,10 @@ export function startRun(world) {
   world.multiplierIdleT = 0;
   world.kills = 0;
   world.grazes = 0;
+  world.bestMultiplier = 1;
+  world.hitStopT = 0;
+  world.killChain = 0;
+  world.killChainT = 0;
   world.deathReason = '';
   world.hitFlashT = 0;
   world.shakeT = 0;
@@ -114,11 +122,14 @@ export function raiseMultiplier(world, amount, x, y, label) {
   const before = world.multiplier;
   world.multiplier = clamp(world.multiplier + amount, 1, SCORE_TUNING.multiplierMax);
   world.multiplierIdleT = 0;
+  if (world.multiplier > world.bestMultiplier) world.bestMultiplier = world.multiplier;
   if (world.multiplier > before && label) {
-    world.particles.spawnText(x, y - 18, label, '#ffe14d', 15);
+    world.particles.spawnText(x, y - 18, label, '#ffe14d', 16);
   }
 }
 
+// Kills in quick succession build a visible chain; every fifth link pays
+// a bonus and says so, so aggressive play reads on screen.
 export function awardKill(world, enemy) {
   const p = world.player;
   const d = Math.sqrt(dist2(p.x, p.y, enemy.x, enemy.y));
@@ -126,7 +137,14 @@ export function awardKill(world, enemy) {
   const gained = Math.round(enemy.score * world.multiplier);
   world.score += gained;
   world.kills++;
-  world.particles.spawnText(enemy.x, enemy.y - 14, '+' + gained, close ? '#ffe14d' : '#f4fbff', close ? 19 : 16);
+  world.killChain++;
+  world.killChainT = 2.2;
+  world.particles.spawnText(enemy.x, enemy.y - 14, '+' + gained, close ? '#ffe14d' : '#f4fbff', close ? 20 : 16);
+  if (world.killChain > 0 && world.killChain % 5 === 0) {
+    const bonus = Math.round(100 * world.multiplier);
+    world.score += bonus;
+    world.particles.spawnText(p.x, p.y - 34, 'CHAIN x' + world.killChain + ' +' + bonus, '#2ee6ff', 19);
+  }
   if (close) {
     raiseMultiplier(world, SCORE_TUNING.closeKillBonus, enemy.x, enemy.y, 'CLOSE x' + world.multiplier.toFixed(1));
   }
@@ -162,8 +180,13 @@ export function damagePlayer(world, reason) {
   world.lives -= 1;
   world.multiplier = 1;
   world.multiplierIdleT = 0;
+  world.killChain = 0;
+  world.killChainT = 0;
   world.hitFlashT = 0.3;
   world.shakeT = 0.4;
+  // A short hit-stop: the world slows for a beat so the player sees
+  // exactly what killed them before the fight resumes.
+  world.hitStopT = 0.35;
   world.deathReason = reason;
   world.audio.hit();
   world.particles.spawnExplosion(world.rng, p.x, p.y, '#ff4d5e', 26, 260);
@@ -430,6 +453,10 @@ export function updateWorld(world, dt, input) {
   if (world.bannerT > 0) world.bannerT -= dt;
   if (world.hitFlashT > 0) world.hitFlashT -= dt;
   if (world.shakeT > 0) world.shakeT -= dt;
+  if (world.killChainT > 0) {
+    world.killChainT -= dt;
+    if (world.killChainT <= 0) world.killChain = 0;
+  }
   world.particles.update(dt);
   if (world.state !== 'playing') return;
   updatePlayer(world, dt, input);
