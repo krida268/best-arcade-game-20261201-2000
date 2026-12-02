@@ -223,11 +223,25 @@ export function updateEnemies(world, dt) {
 }
 
 export function drawEnemy(ctx, enemy, time) {
+  // Soft threat halo first, so the nearest danger reads at a glance even
+  // when the frame is shrunk: a pulsing ring in the enemy's own colour.
+  ctx.save();
+  const haloPulse = 1 + Math.sin(time * 5 + enemy.phase) * 0.12;
+  ctx.globalAlpha = 0.28;
+  ctx.strokeStyle = enemy.color;
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.arc(enemy.x, enemy.y, enemy.radius * 1.45 * haloPulse, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+
   ctx.save();
   ctx.translate(enemy.x, enemy.y);
   const flash = enemy.flash > 0;
   const fill = flash ? '#ffffff' : enemy.color;
-  ctx.lineWidth = 3;
+  ctx.shadowColor = enemy.color;
+  ctx.shadowBlur = enemy.kind === 'bloom' ? 26 : 14;
+  ctx.lineWidth = 3.5;
   ctx.strokeStyle = '#0b0f22';
   ctx.fillStyle = fill;
 
