@@ -47,7 +47,7 @@ function beginPlay() {
   startRun(world);
   uiState = 'playing';
   audio.startMusic();
-  announce('Prism Arena started. Wave 1. Move with WASD, aim with the mouse, shoot with click or Space.');
+  announce('Prism Arena started. Wave 1. Move with WASD, aim with the mouse, shoot with click or Space, dash with Shift. Danger inside your graze ring raises the RISK multiplier.');
 }
 
 function pointInRect(point, rect) {
@@ -102,7 +102,7 @@ window.prismArena = {
   world,
   startRun: beginPlay,
   getState: () => uiState,
-  version: '1.0',
+  version: '2.0',
 };
 
 const STEP = 1 / 60;
@@ -118,7 +118,11 @@ function frame(stamp) {
 
   if (!frozenShot) {
     handleUiInput();
-    accumulator += elapsed;
+    // Hit-stop: after a death the world runs at quarter speed for a
+    // beat, so the killing blow is readable, then snaps back.
+    const timeScale = world.hitStopT > 0 ? 0.25 : 1;
+    if (world.hitStopT > 0) world.hitStopT -= elapsed;
+    accumulator += elapsed * timeScale;
     while (accumulator >= STEP) {
       accumulator -= STEP;
       if (uiState === 'playing') {
