@@ -8,13 +8,13 @@ export const VIEW_H = 640;
 export const ARENA = { cx: 512, cy: 356, r: 252 };
 
 export const PLAYER_TUNING = {
-  radius: 11,
-  speed: 268,
-  turnSmoothing: 16,
-  fireRate: 7,
-  rapidFireRate: 14,
-  bulletSpeed: 640,
-  bulletRadius: 4,
+  radius: 12,
+  speed: 282,
+  turnSmoothing: 18,
+  fireRate: 8,
+  rapidFireRate: 15,
+  bulletSpeed: 680,
+  bulletRadius: 4.5,
   bulletLife: 0.95,
   dashSpeed: 740,
   dashTime: 0.16,
@@ -38,12 +38,12 @@ export const SCORE_TUNING = {
 };
 
 export const ENEMY_KINDS = {
-  chaser: { radius: 13, hp: 2, speed: 98, score: 100, color: '#ff3d81', core: '#ffd7e8', label: 'Chaser' },
-  orbiter: { radius: 12, hp: 2, speed: 128, score: 150, color: '#ffb02e', core: '#fff1cf', label: 'Orbiter' },
-  splitter: { radius: 18, hp: 3, speed: 72, score: 150, color: '#39e75f', core: '#dcffe4', label: 'Splitter' },
-  mini: { radius: 8, hp: 1, speed: 158, score: 50, color: '#7dff9a', core: '#eaffef', label: 'Splitter mini' },
-  dasher: { radius: 12, hp: 2, speed: 86, score: 200, color: '#3dd6ff', core: '#dff8ff', label: 'Dasher' },
-  bloom: { radius: 46, hp: 64, speed: 34, score: 1500, color: '#c44dff', core: '#f3d9ff', label: 'Bloom' },
+  chaser: { radius: 16, hp: 2, speed: 102, score: 100, color: '#ff3d81', core: '#ffd7e8', label: 'Chaser' },
+  orbiter: { radius: 15, hp: 2, speed: 132, score: 150, color: '#ffb02e', core: '#fff1cf', label: 'Orbiter' },
+  splitter: { radius: 22, hp: 3, speed: 74, score: 150, color: '#39e75f', core: '#dcffe4', label: 'Splitter' },
+  mini: { radius: 10, hp: 1, speed: 164, score: 50, color: '#7dff9a', core: '#eaffef', label: 'Splitter mini' },
+  dasher: { radius: 15, hp: 2, speed: 88, score: 200, color: '#3dd6ff', core: '#dff8ff', label: 'Dasher' },
+  bloom: { radius: 54, hp: 64, speed: 34, score: 1500, color: '#c44dff', core: '#f3d9ff', label: 'Bloom' },
 };
 
 export const POWERUP_TUNING = {
@@ -100,18 +100,18 @@ export function dist2(ax, ay, bx, by) {
 
 export function waveRecipe(wave) {
   if (wave % 5 === 0) {
-    return { boss: true, chaser: 2 + Math.floor(wave / 5), orbiter: 1, splitter: 0, dasher: wave >= 10 ? 1 : 0 };
+    return { boss: true, chaser: 3 + Math.floor(wave / 5), orbiter: 2, splitter: wave >= 10 ? 1 : 0, dasher: wave >= 10 ? 2 : 1 };
   }
-  const scale = Math.min(6, Math.floor(wave / 3));
+  const scale = Math.min(8, Math.floor(wave / 3));
   return {
     boss: false,
-    chaser: 4 + wave + scale,
-    orbiter: wave >= 2 ? 1 + Math.floor(wave / 2) : 0,
-    splitter: wave >= 3 ? Math.floor(wave / 2) : 0,
-    dasher: wave >= 4 ? Math.floor((wave - 2) / 2) : 0,
+    chaser: 5 + wave + scale,
+    orbiter: wave >= 2 ? 2 + Math.floor(wave / 2) : 0,
+    splitter: wave >= 3 ? 1 + Math.floor(wave / 2) : 0,
+    dasher: wave >= 4 ? 1 + Math.floor((wave - 2) / 2) : 0,
   };
 }
 
 export function spawnInterval(wave) {
-  return Math.max(0.32, 0.95 - wave * 0.055);
+  return Math.max(0.26, 0.85 - wave * 0.055);
 }
